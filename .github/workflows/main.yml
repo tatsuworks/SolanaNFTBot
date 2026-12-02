@@ -23,17 +23,15 @@ jobs:
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
       # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v7
 
-      - name: Setup Yarn
-        # You may pin to the exact commit or the version.
-        # uses: mskelton/setup-yarn@9a4157decaf2f0a260628079af3512df41f7823d
-        uses: mskelton/setup-yarn@v1.0.1
+      # mskelton/setup-yarn@v1 wrapped setup-node@v2, whose legacy cache service now returns 400.
+      - uses: actions/setup-node@v7
         with:
-          # Additional flags to pass to the install command.
-          flags: --frozen-lockfile
-          # Node version to use, defaults to the current LTS version.
-          node-version: 22.23.4
+          node-version: 22.23.5
+          cache: yarn
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
       - name: Build
         run: yarn build
       - name: Test
