@@ -1,6 +1,6 @@
 import {newNotifierFactory, NotificationType} from "./notifier";
 import {loadConfig} from "config";
-import notifyDiscordSale from 'lib/discord/notifyDiscordSale';
+import { notifyDiscordActivity } from 'lib/discord/notifyDiscord';
 import notifyTwitter from 'lib/twitter/notifyTwitter';
 import queue from "queue";
 jest.mock('lib/discord');
@@ -9,9 +9,10 @@ jest.mock("lib/twitter/notifyTwitter", () => {
   return jest.fn();
 });
 
-jest.mock("lib/discord/notifyDiscordSale", () => {
-  return jest.fn();
-});
+jest.mock("lib/discord/notifyDiscord", () => ({
+  notifyDiscordSale: jest.fn(),
+  notifyDiscordActivity: jest.fn(),
+}));
 
 describe("notifier", () => {
   beforeEach(() => {
@@ -28,13 +29,10 @@ describe("notifier", () => {
       discordBotToken: 'test-token-1',
     }, nQueue);
 
-    const notifier = await factory.create({
-      mintAddress: 'add-xxaa-12',
-      discordChannelId: 'test',
-    });
+    const notifier = await factory.create('test');
     await notifier.notify(NotificationType.Sale, {});
 
-    expect(notifyDiscordSale).toHaveBeenCalledTimes(1);
+    expect(notifyDiscordActivity).toHaveBeenCalledTimes(1);
     expect(notifyTwitter).toHaveBeenCalledTimes(0);
   });
 
@@ -50,13 +48,10 @@ describe("notifier", () => {
       },
     }, nQueue);
 
-    const notifier = await factory.create({
-      mintAddress: 'add-xxaa-12',
-      discordChannelId: 'test',
-    });
+    const notifier = await factory.create('test');
     await notifier.notify(NotificationType.Sale, {});
 
-    expect(notifyDiscordSale).toHaveBeenCalledTimes(0);
+    expect(notifyDiscordActivity).toHaveBeenCalledTimes(0);
     expect(notifyTwitter).toHaveBeenCalledTimes(1);
   });
 });
